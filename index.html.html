@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ضبط وقت DVR</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input { margin: 10px 0; padding: 8px; width: 100%; max-width: 300px; }
+        button { padding: 10px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        #result { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>برنامج ضبط وقت كاميرا DVR</h1>
+    <p>أدخل البيانات بالتنسيق: DD/MM/YYYY HH:MM (مثل 15/10/2023 14:30)</p>
+    
+    <label>الوقت الحالي الصحيح:</label><br>
+    <input type="text" id="correctTime" placeholder="أو اتركه فارغًا لاستخدام الوقت الحالي"><br>
+    
+    <label>الوقت الخاطئ على الكاميرا:</label><br>
+    <input type="text" id="wrongTime" required><br>
+    
+    <label>الوقت المرغوب في الواقع:</label><br>
+    <input type="text" id="desiredTime" required><br>
+    
+    <button onclick="calculate()">احسب الوقت الجديد للكاميرا</button>
+    
+    <div id="result"></div>
+
+    <script>
+        function parseDateTime(str) {
+            const parts = str.split(' ');
+            const dateParts = parts[0].split('/');
+            const timeParts = parts[1].split(':');
+            return new Date(dateParts[2], dateParts[1] - 1, dateParts[0], timeParts[0], timeParts[1]);
+        }
+
+        function calculate() {
+            const correctInput = document.getElementById('correctTime').value;
+            const wrongInput = document.getElementById('wrongTime').value;
+            const desiredInput = document.getElementById('desiredTime').value;
+            
+            let correctDate;
+            if (correctInput.trim() === '') {
+                correctDate = new Date(); // استخدام الوقت الحالي
+            } else {
+                correctDate = parseDateTime(correctInput);
+            }
+            
+            const wrongDate = parseDateTime(wrongInput);
+            const desiredDate = parseDateTime(desiredInput);
+            
+            // حساب الفرق
+            const offset = correctDate - wrongDate; // بالميلي ثانية
+            
+            // حساب الوقت الجديد
+            const newCameraDate = new Date(desiredDate.getTime() - offset);
+            
+            // عرض النتيجة
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <p>الوقت الحالي الصحيح: ${correctDate.toLocaleString('ar')}</p>
+                <p>الفرق: ${Math.floor(offset / (1000 * 60 * 60))} ساعات و ${Math.floor((offset % (1000 * 60 * 60)) / (1000 * 60))} دقائق</p>
+                <p>الوقت الجديد على الكاميرا: ${newCameraDate.toLocaleString('ar')}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
